@@ -1,0 +1,102 @@
+case_common:
+  allureEpic: 银行接口自动化测试
+  allureFeature: 认证模块
+  allureStory: 登录接口
+
+bank_login_01:
+    host: ${{host()}}
+    url: /api/auth/login
+    method: POST
+    detail: 正常登录-账号密码正确
+    headers: {}
+    requestType: DATA
+    is_run: True
+    data:
+      username: tester
+      password: '123456'
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: 0
+        AssertType: null
+      username:
+        jsonpath: $.data.username
+        type: ==
+        value: tester
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_login_02:
+    host: ${{host()}}
+    url: /api/auth/login
+    method: POST
+    detail: 异常登录-密码错误
+    headers: {}
+    requestType: DATA
+    is_run: True
+    data:
+      username: tester
+      password: wrong
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: -1
+        AssertType: null
+      message:
+        jsonpath: $.message
+        type: ==
+        value: 账号或密码错误
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_login_03:
+    host: ${{host()}}
+    url: /api/auth/login
+    method: POST
+    detail: 异常登录-密码为空
+    headers: {}
+    requestType: DATA
+    is_run: True
+    data:
+      username: tester
+      password: null
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: -1
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_login_04:
+    host: ${{host()}}
+    url: /api/auth/login
+    method: POST
+    detail: 异常登录-用户名不存在
+    headers: {}
+    requestType: DATA
+    is_run: True
+    data:
+      username: not_exist
+      password: '123456'
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: -1
+        AssertType: null
+      status_code: 200
+    sql: null

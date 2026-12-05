@@ -1,0 +1,56 @@
+case_common:
+  allureEpic: 银行接口自动化测试
+  allureFeature: 账户模块
+  allureStory: 账户查询
+
+bank_accounts_01:
+    host: ${{host()}}
+    url: /api/accounts
+    method: GET
+    detail: 查询账户列表-返回全部账户
+    headers:
+      cookie: $cache{login_cookie}
+    requestType: NONE
+    is_run: True
+    data: {}
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: 0
+        AssertType: null
+      firstAccount:
+        jsonpath: $.data[0].id
+        type: ==
+        value: ACC001
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_accounts_02:
+    host: ${{host()}}
+    url: /api/user/info
+    method: GET
+    detail: 查询当前用户信息
+    headers:
+      cookie: $cache{login_cookie}
+    requestType: NONE
+    is_run: True
+    data: {}
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: 0
+        AssertType: null
+      username:
+        jsonpath: $.data.username
+        type: ==
+        value: tester
+        AssertType: null
+      status_code: 200
+    sql: null

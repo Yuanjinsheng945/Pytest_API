@@ -1,0 +1,30 @@
+case_common:
+  allureEpic: 银行接口自动化测试
+  allureFeature: 银行卡模块
+  allureStory: 卡片查询
+
+bank_cards_01:
+    host: ${{host()}}
+    url: /api/cards
+    method: GET
+    detail: 查询银行卡列表
+    headers:
+      cookie: $cache{login_cookie}
+    requestType: NONE
+    is_run: True
+    data: {}
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: 0
+        AssertType: null
+      total:
+        jsonpath: $.data[0].id
+        type: ==
+        value: CARD001
+        AssertType: null
+      status_code: 200
+    sql: null

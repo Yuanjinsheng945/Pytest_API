@@ -1,0 +1,124 @@
+case_common:
+  allureEpic: 银行接口自动化测试
+  allureFeature: 转账模块
+  allureStory: 转账业务
+
+bank_transfer_01:
+    host: ${{host()}}
+    url: /api/transfers
+    method: POST
+    detail: 正常转账-余额充足
+    headers:
+      cookie: $cache{login_cookie}
+      Content-Type: application/json
+    requestType: JSON
+    is_run: True
+    data:
+      fromAccount: ACC001
+      toAccount: ACC002
+      amount: 100.00
+    dependence_case: False
+    dependence_case_data: null
+    current_request_set_cache:
+      - type: response
+        jsonpath: $.data.transferId
+        name: bank_transfer_id
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: 0
+        AssertType: null
+      status:
+        jsonpath: $.data.status
+        type: ==
+        value: SUCCESS
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_transfer_02:
+    host: ${{host()}}
+    url: /api/transfers
+    method: POST
+    detail: 异常转账-余额不足
+    headers:
+      cookie: $cache{login_cookie}
+      Content-Type: application/json
+    requestType: JSON
+    is_run: True
+    data:
+      fromAccount: ACC003
+      toAccount: ACC001
+      amount: 999999.00
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: -6
+        AssertType: null
+      message:
+        jsonpath: $.message
+        type: ==
+        value: 余额不足
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_transfer_03:
+    host: ${{host()}}
+    url: /api/transfers
+    method: POST
+    detail: 异常转账-金额非法
+    headers:
+      cookie: $cache{login_cookie}
+      Content-Type: application/json
+    requestType: JSON
+    is_run: True
+    data:
+      fromAccount: ACC001
+      toAccount: ACC002
+      amount: -1
+    dependence_case: False
+    dependence_case_data: null
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: -3
+        AssertType: null
+      status_code: 200
+    sql: null
+
+bank_transfer_detail_01:
+    host: ${{host()}}
+    url: /api/transfers/$cache{bank_transfer_id}
+    method: GET
+    detail: 依赖用例-查询转账详情
+    headers:
+      cookie: $cache{login_cookie}
+    requestType: NONE
+    is_run: True
+    data: {}
+    dependence_case: True
+    dependence_case_data:
+      - case_id: bank_transfer_01
+        dependent_data:
+          - dependent_type: response
+            jsonpath: $.data.transferId
+            set_cache: bank_transfer_id
+    assert:
+      code:
+        jsonpath: $.code
+        type: ==
+        value: 0
+        AssertType: null
+      status:
+        jsonpath: $.data.status
+        type: ==
+        value: SUCCESS
+        AssertType: null
+      status_code: 200
+    sql: null
